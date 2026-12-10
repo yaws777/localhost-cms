@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import {
   FileText,
@@ -18,203 +18,112 @@ import {
   Send,
   ClipboardCheck,
   MessageSquare,
-  LayoutGrid,
-  Check,
-  ChevronDown,
   LogIn,
+  ArrowUp,
   ArrowDown,
+  Play,
   Moon,
   Sun,
-  HeartPulse,
   GraduationCap,
   Users,
-  Target,
 } from "lucide-react";
 import logo from "./assets/sti-logof.png"; // Adjust path if your image is located elsewhere (e.g., ./assets/logo.png)
 import "./styles/App.css";
-import { formatCurrentDate } from "./utils/datetime";
+import ClinicStory from "./components/landing/ClinicStory";
+import "./styles/landing/Glass.css";
 import { useTheme } from "./context/ThemeContext";
 
-const groups = [
-  { id: "records", label: "Records" },
-  { id: "clinic", label: "Clinic care" },
-  { id: "insights", label: "Insights & stock" },
-  { id: "access", label: "Requests & access" },
-];
-
+// `chapter` is the step of the clinic story that shows this role
 const portals = [
-  { icon: ClipboardList, role: "Nurse", what: "Runs visits, stock and reports" },
-  { icon: Stethoscope, role: "Doctor", what: "Sets schedules, runs the check-up queue" },
-  { icon: GraduationCap, role: "Student", what: "Completes records, joins the queue" },
-  { icon: Users, role: "Parent", what: "Gets SMS alerts, views clinic logs" },
+  { icon: ClipboardList, role: "Nurse", what: "Logs visits and medicine", chapter: "vitals" },
+  { icon: Stethoscope, role: "Doctor", what: "Handles check-ups", chapter: "checkup" },
+  { icon: GraduationCap, role: "Student", what: "Keeps health records", chapter: "arrive" },
+  { icon: Users, role: "Parent", what: "Gets SMS alerts", chapter: "sms" },
 ];
 
-const objectives = [
+const featureGroups = [
   {
-    group: "records",
-    icon: FileText,
-    title: "Health Record & Requirements Monitoring",
-    summary: "Student profiles and per-course requirements.",
-    description: "Enable the school nurse to retrieve student health profiles — including personal info, emergency contacts, chronic conditions, and allergies — and monitor health requirements per course/strand (e.g., vaccines for Hospitality Management), plus view clinic visit history, medicine requests, and incident reports.",
+    id: "records",
+    label: "Records",
+    features: [
+      { icon: FileText, name: "Health records", about: "Profiles, allergies, conditions" },
+      { icon: UserCheck, name: "Self-service forms", about: "Students fill in their records" },
+      { icon: FileCheck, name: "Requirements", about: "Deadlines per course" },
+      { icon: Shield, name: "Insurance vault", about: "Insurance files in one place" },
+      { icon: ClipboardList, name: "Clinic history", about: "Past visits at a glance" },
+    ],
   },
   {
-    group: "records",
-    icon: UserCheck,
-    title: "Student Health Record Completion",
-    summary: "Students fill in and upload their own records.",
-    description: "Allow students to fill up and complete their health records including personal information, health information (chronic conditions & allergies), and emergency contacts. Students can also monitor and upload their course requirements.",
+    id: "care",
+    label: "Care",
+    features: [
+      { icon: CalendarCheck, name: "Health screening", about: "Schedule routine checks" },
+      { icon: ClipboardList, name: "Visit log", about: "Vitals and complaints recorded" },
+      { icon: AlertTriangle, name: "Incident reports", about: "First aid and emergencies" },
+      { icon: Stethoscope, name: "Doctor visits", about: "Schedules and queue numbers" },
+      { icon: MessageSquare, name: "SMS alerts", about: "Parents are told right away" },
+    ],
   },
   {
-    group: "records",
-    icon: FileCheck,
-    title: "Student Requirement Management",
-    summary: "Set deadlines and flag resubmissions.",
-    description: "Enable nurses to add and manage health requirements for specific students, set submission deadlines, and add notes for requirements needing resubmission — with full tracking per course and strand.",
+    id: "insights",
+    label: "Insights",
+    features: [
+      { icon: TrendingUp, name: "Health trends", about: "Common illnesses each week" },
+      { icon: BarChart2, name: "Demand forecast", about: "Next month's medicine needs" },
+      { icon: Lightbulb, name: "Health tips", about: "Weekly advice for students" },
+      { icon: Package, name: "Medicine stock", about: "Low stock and expiry alerts" },
+      { icon: Pill, name: "Dispensing", about: "Every dose is logged" },
+    ],
   },
   {
-    group: "records",
-    icon: Shield,
-    title: "Student Insurance Requirements Vault",
-    summary: "Insurance documents kept in one place.",
-    description: "Compile and manage all student insurance requirement documents securely in one place, allowing the school nurse to easily access and verify insurance compliance for each student.",
+    id: "requests",
+    label: "Requests",
+    features: [
+      { icon: Smartphone, name: "Mobile portal", about: "Works on any phone" },
+      { icon: Send, name: "Slip requests", about: "Ask for excuse slips online" },
+      { icon: ClipboardCheck, name: "Slip issuing", about: "Nurse approves and issues" },
+    ],
   },
-  {
-    group: "records",
-    icon: ClipboardList,
-    title: "Student & Parent Clinic Logs & Records",
-    summary: "Full clinic history for students and parents.",
-    description: "Allow students and parents to view the student's complete record on the clinic, including clinic visit consultation history, medicine request history, issued excuse slip request history, screening & monitoring history, doctor check-up history, and incident report history.",
-  },
-  {
-    group: "clinic",
-    icon: CalendarCheck,
-    title: "Health Screening & Monitoring Scheduling",
-    summary: "Schedule and record routine check-ups.",
-    description: "Manage the scheduling and recording of routine student health check-ups, enabling the school nurse to conduct and document regular health screenings and monitoring sessions.",
-  },
-  {
-    group: "clinic",
-    icon: ClipboardList,
-    title: "Visit Log & Medication Documentation with SMS",
-    summary: "Log each visit. Parents get an SMS.",
-    description: "Document clinic visit consultations including time in, date, student name, course/strand & year, vital signs, complaints, and nursing interventions. Parents automatically receive SMS notifications for every clinic visit consultation.",
-  },
-  {
-    group: "clinic",
-    icon: AlertTriangle,
-    title: "Incident & Emergency Reports with SMS",
-    summary: "First aid records and emergency hotlines.",
-    description: "Document incidents and first aid interventions with student details, reason for incident, and current situation. Instantly send SMS notifications to parents for manageable cases, and provides hospital emergency hotlines for critical cases.",
-  },
-  {
-    group: "clinic",
-    icon: Stethoscope,
-    title: "Doctor Visit Scheduling",
-    summary: "Appoint students to a doctor.",
-    description: "Allow the school nurse to schedule doctor visits and appoint students to a doctor, enabling efficient coordination of medical check-ups within the school clinic.",
-  },
-  {
-    group: "clinic",
-    icon: MessageSquare,
-    title: "Automated SMS Notification System",
-    summary: "Real-time alerts to parents or guardians.",
-    description: "Automatically send real-time SMS alerts to parents or guardians regarding clinic visit consultations and incident reports, ensuring immediate and transparent parent communication.",
-  },
-  {
-    group: "insights",
-    icon: TrendingUp,
-    title: "Health Trends, Weekly Reports & Alerts",
-    summary: "Common illnesses and repeat-visit alerts.",
-    description: "Monitor health trends across specific timeframes, generate weekly reports on common illnesses, and send alerts for students with frequent sickness based on repeated clinic visits with the same complaint — all derived from visit log data.",
-  },
-  {
-    group: "insights",
-    icon: BarChart2,
-    title: "Predictive Medicine Demand Analytics",
-    summary: "Next month's expected medicine demand.",
-    description: "Display a predictive graph showing the expected medicine demand for the upcoming month, calculated from past average health cases per month.",
-  },
-  {
-    group: "insights",
-    icon: Lightbulb,
-    title: "Weekly Health Tips for Students",
-    summary: "Tips built from this week's clinic trends.",
-    description: "Provide students access to weekly health tips that are dynamically generated based on the current weekly health trend reports from the clinic.",
-  },
-  {
-    group: "insights",
-    icon: Package,
-    title: "Medicine Inventory & Expiration Alerts",
-    summary: "Stock levels and expiry warnings.",
-    description: "Add medicine items, set and monitor expiration dates, edit stock quantities, and receive automated alerts for low stocks and near-expiration medicines to ensure continuous and safe supply.",
-  },
-  {
-    group: "insights",
-    icon: Pill,
-    title: "Medicine Dispense Documentation",
-    summary: "Every dose logged, stock updated live.",
-    description: "Record all dispensed medicines including student name, course/strand and year, medicine given, and quantity. Dispensed quantities automatically update the medicine inventory in real time.",
-  },
-  {
-    group: "access",
-    icon: Smartphone,
-    title: "Mobile Responsive Parent & Student Portal",
-    summary: "Works on any phone.",
-    description: "A fully mobile-responsive website that allows parents and students to easily access the system through any mobile device, ensuring accessibility and real-time information on the go.",
-  },
-  {
-    group: "access",
-    icon: Send,
-    title: "Student Clinic Document Requests",
-    summary: "Request excuse and referral slips online.",
-    description: "Allow students to request clinic services and documents online, including excuse slips and referral slips, streamlining the request process without requiring physical visits.",
-  },
-  {
-    group: "access",
-    icon: ClipboardCheck,
-    title: "Nurse Issuance of Student Requests",
-    summary: "Review and issue slips digitally.",
-    description: "Allow the nurse to review and issue requested clinic documents for students, including excuse slips and referral slips, with efficient digital processing and record-keeping.",
-  },
-];
-
-const stats = [
-  { icon: LayoutGrid, num: objectives.length, label: "Modules" },
-  { icon: Users, num: portals.length, label: "Portals" },
-  { icon: MessageSquare, num: "SMS", label: "Parent alerts" },
-  { icon: Smartphone, num: "Mobile", label: "Ready" },
 ];
 
 export default function LandingPage() {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
-  const [filter, setFilter] = useState("all");
-  const [open, setOpen] = useState({});
-  const [objectiveOpen, setObjectiveOpen] = useState(false);
-
-  const formattedDate = formatCurrentDate();
-  const groupLabel = Object.fromEntries(groups.map((g) => [g.id, g.label]));
-  const visible = objectives.filter((o) => filter === "all" || o.group === filter);
-  const countOf = (id) => (id === "all" ? objectives.length : objectives.filter((o) => o.group === id).length);
+  const [groupId, setGroupId] = useState(featureGroups[0].id);
+  const group = featureGroups.find((g) => g.id === groupId);
   const dark = theme === "dark";
   const goLogin = () => navigate("/Login");
+  const progressRef = useRef(null);
+  const [scrolled, setScrolled] = useState(false);
+
+  // Reading progress under the header, and the back-to-top button
+  useEffect(() => {
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      progressRef.current?.style.setProperty("--progress", max > 0 ? Math.min(1, window.scrollY / max) : 0);
+      setScrolled(window.scrollY > window.innerHeight);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <div className="landing-page">
-      <a className="skip-link" href="#modules">Skip to modules</a>
+    <div className="landing-page" id="top">
+      <a className="skip-link" href="#main">Skip to content</a>
 
       {/* Header */}
       <header className="lp-header">
         <div className="lp-wrap lp-header-row">
           <div className="lp-brand">
-            <img src={logo} alt="STI College Baliuag Logo" className="lp-logo" />
-            <div>
-              <h1 className="lp-brand-title">STI Baliuag</h1>
-              <p className="lp-brand-sub">School Clinic Management System</p>
-            </div>
+            <img src={logo} alt="" width="194" height="148" className="lp-logo" />
+            <p className="lp-brand-title">STI Baliuag Clinic</p>
           </div>
+          <nav className="lp-nav" aria-label="Page sections">
+            <a href="#story">How it works</a>
+            <a href="#features">Features</a>
+          </nav>
           <div className="lp-tools">
-            <p className="lp-today">{formattedDate}</p>
             <button
               type="button"
               className="lp-btn"
@@ -228,171 +137,119 @@ export default function LandingPage() {
               type="button"
               className="lp-btn lp-btn-yellow"
               onClick={goLogin}
-              aria-label="Access your portal"
-              title="Access your portal"
             >
               <LogIn aria-hidden="true" />
+              Log in
             </button>
           </div>
         </div>
+        <div ref={progressRef} className="lp-progress" aria-hidden="true" />
       </header>
 
-      <main>
-        {/* Hero */}
+      <main id="main" tabIndex={-1}>
+        {/* Hero: campus photo behind the headline */}
         <section className="lp-hero" aria-labelledby="lp-hero-title">
-          <div className="lp-wrap lp-hero-grid">
-            <div>
-              <p className="lp-eyebrow"><HeartPulse aria-hidden="true" />STI College Baliuag</p>
-              <h2 id="lp-hero-title" className="lp-hero-title">
+          <div className="lp-wrap lp-hero-copy">
+            <div className="lp-hero-panel">
+              <h1 id="lp-hero-title" className="lp-hero-title">
                 Student Health Management &amp; Monitoring System
-              </h2>
+              </h1>
               <p className="lp-hero-lead">
-                Records, clinic visits, medicine stock and parent alerts in one place.
+                Clinic visits, health records and parent alerts in one place.
               </p>
               <div className="lp-hero-actions">
                 <button
                   type="button"
                   className="lp-btn lp-btn-yellow lp-btn-lg"
                   onClick={goLogin}
-                  aria-label="Access your portal"
-                  title="Access your portal"
                 >
                   <LogIn aria-hidden="true" />
+                  Log in
                 </button>
-                <a className="lp-btn lp-btn-ghost lp-btn-lg" href="#modules" aria-label="See modules" title="See modules">
-                  <ArrowDown aria-hidden="true" />
+                <a className="lp-btn lp-btn-ghost lp-btn-lg" href="#story" aria-label="Follow a clinic visit" title="Follow a clinic visit">
+                  <Play aria-hidden="true" />
                 </a>
               </div>
             </div>
-
-            <aside className="lp-portals" aria-label="Portals">
-              <p className="lp-portals-title">Four portals</p>
-              {portals.map((p) => {
-                const Icon = p.icon;
-                return (
-                  <div key={p.role} className="lp-portal-row">
-                    <div className="lp-portal-icon"><Icon aria-hidden="true" /></div>
-                    <div>
-                      <p className="lp-portal-role">{p.role}</p>
-                      <p className="lp-portal-what">{p.what}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </aside>
           </div>
         </section>
 
-        {/* Stats */}
-        <section className="lp-stats" aria-label="At a glance">
-          <div className="lp-wrap lp-stats-row">
-            {stats.map((s) => {
-              const Icon = s.icon;
+        {/* Portals, overlapping the bottom of the photo */}
+        <nav className="lp-wrap lp-portals-wrap" aria-label="Portals">
+          <ul className="lp-portals">
+            {portals.map((p) => {
+              const Icon = p.icon;
               return (
-                <div key={s.label} className="lp-stat">
-                  <Icon aria-hidden="true" />
-                  <div>
-                    <p className="lp-stat-num">{s.num}</p>
-                    <p className="lp-stat-label">{s.label}</p>
-                  </div>
-                </div>
+                <li key={p.role}>
+                  <a className="lp-portal" href={`#story-${p.chapter}`} title={`See the ${p.role.toLowerCase()} in action`}>
+                    <span className="lp-portal-icon"><Icon aria-hidden="true" /></span>
+                    {p.role}
+                    <span className="lp-portal-what">{p.what}</span>
+                    <ArrowDown className="lp-portal-go" aria-hidden="true" />
+                  </a>
+                </li>
               );
             })}
-          </div>
-        </section>
+          </ul>
+        </nav>
 
-        {/* General objective */}
-        <section className="lp-wrap lp-objective" aria-labelledby="lp-objective-title">
-          <div className="lp-objective-card">
-            <div className="lp-objective-icon"><Target aria-hidden="true" /></div>
-            <div>
-              <h2 id="lp-objective-title" className="lp-objective-title">General Objective</h2>
-              <p>One web platform for faster, more accurate clinic work at STI College Baliuag.</p>
-              <p id="lp-objective-full" className="lp-objective-full" hidden={!objectiveOpen}>
-                To design and develop a <strong>Student Health Management and Monitoring System</strong> for
-                STI College Baliuag with Analytics for both Senior High School and Tertiary that will
-                improve the efficiency, accuracy, and accessibility of clinic operations through a
-                centralized and automated web-based platform.
-              </p>
-            </div>
-            <button
-              type="button"
-              className="lp-btn lp-toggle"
-              aria-expanded={objectiveOpen}
-              aria-controls="lp-objective-full"
-              aria-label={objectiveOpen ? "Hide full objective" : "Show full objective"}
-              title={objectiveOpen ? "Hide full objective" : "Show full objective"}
-              onClick={() => setObjectiveOpen((v) => !v)}
-            >
-              <ChevronDown aria-hidden="true" />
-            </button>
-          </div>
-        </section>
+        <ClinicStory />
 
-        {/* System objectives */}
-        <section id="modules" className="lp-wrap lp-modules" aria-labelledby="lp-modules-title" tabIndex={-1}>
-          <div className="lp-modules-head">
-            <h2 id="lp-modules-title" className="lp-modules-title">System Objectives</h2>
-            <p className="lp-count" role="status" aria-live="polite">
-              Showing {visible.length} of {objectives.length}
-            </p>
-          </div>
+        {/* Features, one group at a time */}
+        <section id="features" className="lp-wrap lp-features" aria-labelledby="lp-features-title" tabIndex={-1}>
+          <h2 id="lp-features-title" className="lp-features-title">Features</h2>
 
-          <div className="lp-filters" role="group" aria-label="Filter modules">
-            {[{ id: "all", label: "All" }, ...groups].map((g) => (
+          <div className="lp-filters" role="group" aria-label="Feature groups">
+            {featureGroups.map((g) => (
               <button
                 key={g.id}
                 type="button"
                 className="lp-chip"
-                aria-pressed={filter === g.id}
-                onClick={() => setFilter(g.id)}
+                aria-pressed={groupId === g.id}
+                onClick={() => setGroupId(g.id)}
               >
-                {g.id === "all" ? <LayoutGrid aria-hidden="true" /> : null}
-                {filter === g.id && g.id !== "all" ? <Check aria-hidden="true" /> : null}
                 {g.label}
-                <span className="lp-chip-n">{countOf(g.id)}</span>
               </button>
             ))}
           </div>
 
-          <div className="lp-grid">
-            {visible.map((o) => {
-              const Icon = o.icon;
-              const id = `lp-more-${objectives.indexOf(o)}`;
-              const isOpen = !!open[id];
+          <ul className="lp-tiles">
+            {group.features.map((f) => {
+              const Icon = f.icon;
               return (
-                <article key={id} className={`lp-card lp-g-${o.group}`}>
-                  <div className="lp-card-top">
-                    <div className="lp-card-icon"><Icon aria-hidden="true" /></div>
-                    <span className="lp-tag">{groupLabel[o.group]}</span>
-                  </div>
-                  <h3 className="lp-card-title">{o.title}</h3>
-                  <p className="lp-card-sum">{o.summary}</p>
-                  <p id={id} className="lp-card-more" hidden={!isOpen}>{o.description}</p>
-                  <button
-                    type="button"
-                    className="lp-btn lp-toggle"
-                    aria-expanded={isOpen}
-                    aria-controls={id}
-                    aria-label={isOpen ? "Hide details" : "Show details"}
-                    title={isOpen ? "Hide details" : "Show details"}
-                    onClick={() => setOpen((prev) => ({ ...prev, [id]: !prev[id] }))}
-                  >
-                    <ChevronDown aria-hidden="true" />
-                  </button>
-                </article>
+                <li key={f.name} className="lp-tile">
+                  <span className="lp-tile-icon"><Icon aria-hidden="true" /></span>
+                  {f.name}
+                  <span className="lp-tile-about">{f.about}</span>
+                </li>
               );
             })}
-          </div>
+          </ul>
+        </section>
+
+        {/* Closing call to action */}
+        <section className="lp-cta" aria-labelledby="lp-cta-title">
+          <h2 id="lp-cta-title">Log in to your portal</h2>
+          <button
+            type="button"
+            className="lp-btn lp-btn-yellow lp-btn-lg"
+            onClick={goLogin}
+          >
+            <LogIn aria-hidden="true" />
+            Log in
+          </button>
         </section>
       </main>
 
+      {scrolled && (
+        <a className="lp-btn lp-btn-yellow lp-top" href="#top" aria-label="Back to top" title="Back to top">
+          <ArrowUp aria-hidden="true" />
+        </a>
+      )}
+
       {/* Footer */}
       <footer className="lp-footer">
-        <div className="lp-wrap lp-footer-row">
-          <p>© {new Date().getFullYear()} STI College Baliuag. All rights reserved.</p>
-          <p>Student Health Management &amp; Monitoring System</p>
-        </div>
+        <p>© {new Date().getFullYear()} STI College Baliuag</p>
       </footer>
     </div>
   );

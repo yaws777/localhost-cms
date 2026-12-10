@@ -1,0 +1,157 @@
+/* Glass (frosted) look for the landing page. Imported after App.css and ClinicStory.css,
+   so these rules sit on top of them. Colors are mixed from the theme.css tokens. */
+
+.landing-page {
+  --glass-bg: color-mix(in srgb, var(--bg-card) 58%, transparent);
+  /* for panels that overlap the photo, so text stays readable */
+  --glass-bg-strong: color-mix(in srgb, var(--bg-card) 78%, transparent);
+  --glass-border: color-mix(in srgb, var(--text-on-brand) 80%, transparent);
+  --glass-shadow:
+    inset 0 0.0625rem 0 color-mix(in srgb, var(--text-on-brand) 40%, transparent),
+    0 0.75rem 2rem color-mix(in srgb, var(--sti-navy) 14%, transparent);
+  --glass-blur: blur(1rem) saturate(170%);
+  /* darker than the app default: secondary text sits on tinted glass here */
+  --text-secondary: color-mix(in srgb, var(--text-primary) 82%, var(--bg-card));
+  isolation: isolate;
+}
+
+:root[data-theme="dark"] .landing-page {
+  --glass-border: color-mix(in srgb, var(--text-on-brand) 16%, transparent);
+  --glass-shadow:
+    inset 0 0.0625rem 0 color-mix(in srgb, var(--text-on-brand) 10%, transparent),
+    0 0.75rem 2rem color-mix(in srgb, var(--sti-navy) 60%, transparent);
+}
+
+/* Soft color glows behind the page: this is what the glass blurs */
+.landing-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42rem 42rem at 8% 20%, color-mix(in srgb, var(--sti-blue-primary) 40%, transparent), transparent 70%),
+    radial-gradient(34rem 34rem at 92% 45%, color-mix(in srgb, var(--sti-yellow) 36%, transparent), transparent 70%),
+    radial-gradient(46rem 46rem at 40% 100%, color-mix(in srgb, var(--sti-blue-primary) 32%, transparent), transparent 70%);
+}
+
+/* ---- Shared glass surface ---- */
+.landing-page .lp-header,
+.landing-page .lp-portals li,
+.landing-page .lp-tile,
+.landing-page .lp-footer,
+.landing-page .cs-stage-card,
+.landing-page .cs-chapter-icon,
+.landing-page .lp-chip,
+.landing-page .cs-chip,
+.landing-page .cs-step,
+.landing-page .lp-tools .lp-btn:not(.lp-btn-yellow) {
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+.landing-page .lp-tile,
+.landing-page .cs-stage-card,
+.landing-page .lp-footer,
+.landing-page .lp-chip:not([aria-pressed="true"]),
+.landing-page .cs-chip:not([aria-pressed="true"]),
+.landing-page .cs-step:not(.is-past):not([aria-current="step"]),
+.landing-page .lp-tools .lp-btn:not(.lp-btn-yellow) {
+  background: var(--glass-bg);
+}
+
+.landing-page .lp-tile,
+.landing-page .cs-stage-card {
+  border: 0.0625rem solid var(--glass-border);
+  border-radius: 1.5rem;
+  box-shadow: var(--glass-shadow);
+}
+
+.landing-page .lp-header {
+  background: color-mix(in srgb, var(--bg-card) 70%, transparent);
+}
+
+.landing-page .lp-footer {
+  border-top-color: var(--glass-border);
+}
+
+/* ---- Hero: photo with a frosted panel ---- */
+.landing-page .lp-hero {
+  background-image:
+    linear-gradient(
+      color-mix(in srgb, var(--sti-blue-dark) 35%, transparent),
+      color-mix(in srgb, var(--sti-blue-dark) 45%, transparent)
+    ),
+    url("../../assets/sti-baliuag-building.jpg");
+}
+
+.lp-hero-panel {
+  max-width: 41rem;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border: 0.0625rem solid color-mix(in srgb, var(--text-on-brand) 30%, transparent);
+  border-radius: 1.75rem;
+  background: color-mix(in srgb, var(--sti-blue-dark) 62%, transparent);
+  box-shadow:
+    inset 0 0.0625rem 0 color-mix(in srgb, var(--text-on-brand) 30%, transparent),
+    0 1.5rem 3rem color-mix(in srgb, var(--sti-navy) 35%, transparent);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+.landing-page .lp-btn-ghost {
+  background: color-mix(in srgb, var(--text-on-brand) 14%, transparent);
+  border-color: color-mix(in srgb, var(--text-on-brand) 60%, transparent);
+}
+
+.landing-page .lp-btn-ghost:hover {
+  background: color-mix(in srgb, var(--text-on-brand) 26%, transparent);
+}
+
+/* ---- Portals: four separate glass cards ---- */
+.landing-page .lp-portals {
+  gap: 0.75rem;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.landing-page .lp-portals li {
+  border: 0.0625rem solid var(--glass-border);
+  border-radius: 1.25rem;
+  background: var(--glass-bg-strong);
+  box-shadow: var(--glass-shadow);
+}
+
+.landing-page .lp-portal:hover {
+  background: color-mix(in srgb, var(--bg-card) 60%, transparent);
+}
+
+/* ---- Closing call to action ---- */
+.landing-page .lp-cta {
+  max-width: 73rem;
+  margin: 0 max(1rem, calc((100% - 73rem) / 2)) 3rem;
+  border: 0.0625rem solid color-mix(in srgb, var(--text-on-brand) 30%, transparent);
+  border-radius: 1.75rem;
+  background: color-mix(in srgb, var(--btn-primary-bg) 82%, transparent);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* ---- Solid fallback: user asks for less transparency ---- */
+@media (prefers-reduced-transparency: reduce) {
+  .landing-page {
+    --glass-bg: var(--bg-card);
+    --glass-bg-strong: var(--bg-card);
+    --glass-blur: none;
+  }
+
+  .landing-page .lp-header {
+    background: var(--bg-card);
+  }
+
+  .lp-hero-panel,
+  .landing-page .lp-cta {
+    background: var(--btn-primary-bg);
+  }
+}

@@ -1,0 +1,652 @@
+/* Landing page story (components/landing/ClinicStory.jsx). Tokens only, from styles/theme.css.
+   .landing-page p / h2 / h3 reset margins, so spacing here uses gap. */
+
+.cs-section {
+  padding-block: 4rem 1rem;
+  scroll-margin-top: 4.5rem;
+}
+
+.landing-page .cs-title {
+  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+  font-weight: 800;
+}
+
+.cs-hint {
+  color: var(--text-secondary);
+}
+
+.cs-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3rem;
+  margin-top: 2rem;
+}
+
+.cs-chapters {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cs-chapter {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  min-width: 0;
+  scroll-margin-top: 5rem;
+}
+
+.cs-chapter-text {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.cs-chapter-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 0.125rem solid var(--card-border);
+  border-radius: 50%;
+  background: var(--bg-card);
+  color: var(--text-brand);
+}
+
+.cs-chapter-icon svg {
+  width: 1.625rem;
+  height: 1.625rem;
+}
+
+.cs-who {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-brand);
+}
+
+.cs-chapter h3 {
+  font-size: clamp(1.375rem, 2.6vw, 1.875rem);
+}
+
+.cs-line {
+  color: var(--text-secondary);
+}
+
+/* ---- Stage ---- */
+.cs-stage-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.25rem;
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 0.0625rem solid var(--card-border);
+  border-radius: 1.25rem;
+  background: var(--bg-card);
+  box-shadow: 0 1rem 2.5rem color-mix(in srgb, var(--sti-navy) 14%, transparent);
+}
+
+@media (min-width: 60rem) and (min-height: 38rem) {
+  .cs-grid {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  }
+
+  .cs-chapters {
+    gap: 0;
+  }
+
+  .cs-chapter {
+    min-height: 60vh;
+    padding-left: 1.5rem;
+    border-left: 0.25rem solid var(--card-border);
+  }
+
+  .cs-chapter.is-active {
+    border-left-color: var(--sti-yellow);
+  }
+
+  .cs-chapter.is-active .cs-chapter-icon {
+    border-color: var(--btn-primary-bg);
+    background: var(--btn-primary-bg);
+    color: var(--text-on-brand);
+  }
+
+  .cs-stage {
+    position: sticky;
+    top: 5.5rem;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-block: max(0rem, calc(30vh - 17rem));
+  }
+
+  .cs-stage .cs-stage-card {
+    min-height: 28rem;
+  }
+}
+
+.cs-rail {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.cs-step {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0.125rem solid var(--input-border);
+  border-radius: 50%;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.cs-step.is-past {
+  background: var(--sti-blue-light);
+  border-color: var(--text-brand);
+}
+
+.cs-step[aria-current="step"] {
+  background: var(--sti-yellow);
+  border-color: var(--text-on-yellow);
+  color: var(--text-on-yellow);
+}
+
+.cs-step svg,
+.cs-chip svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+
+/* ---- Shared scene parts ---- */
+.cs-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.cs-action {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  min-width: 4rem;
+  height: 4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sti-yellow);
+  color: var(--text-on-yellow);
+  cursor: pointer;
+}
+
+.cs-action svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.cs-action.is-done {
+  background: var(--status-adequate-bg);
+  color: var(--status-adequate-text);
+  cursor: default;
+}
+
+.cs-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: 62rem;
+  font-weight: 600;
+}
+
+.cs-pill svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.cs-pill.is-ok {
+  background: var(--status-adequate-bg);
+  color: var(--status-adequate-text);
+}
+
+.cs-pill.is-critical {
+  background: var(--status-critical-bg);
+  color: var(--status-critical-text);
+}
+
+.cs-big-label {
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* ---- 1. Arrive ---- */
+.cs-art {
+  position: relative;
+  width: min(100%, 32rem, 70vh);
+  margin-inline: auto;
+}
+
+.cs-art > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cs-fill-soft { fill: var(--sti-blue-light); }
+.cs-fill-card { fill: var(--bg-card); }
+.cs-fill-brand { fill: var(--text-brand); }
+.cs-fill-yellow { fill: var(--sti-yellow); }
+.cs-fill-critical { fill: var(--danger-fill); }
+.cs-fill-line { fill: var(--input-border); }
+
+.cs-bubble {
+  position: absolute;
+  top: 8%;
+  left: 38%;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50% 50% 50% 0.25rem;
+  background: var(--sti-yellow);
+  color: var(--text-on-yellow);
+}
+
+.cs-bubble svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.cs-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.cs-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 0.125rem solid var(--input-border);
+  border-radius: 62rem;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cs-chip[aria-pressed="true"] {
+  background: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
+  color: var(--text-on-brand);
+}
+
+/* ---- 2. Vitals ---- */
+.cs-monitor {
+  width: min(100%, 32rem);
+  margin-inline: auto;
+  padding: 0.75rem;
+  border-radius: 0.875rem;
+  background: var(--sti-navy);
+}
+
+.cs-monitor svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cs-ecg {
+  fill: none;
+  stroke: var(--sti-yellow);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: 0.35;
+}
+
+.cs-monitor.is-live .cs-ecg {
+  opacity: 1;
+}
+
+.cs-readings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  text-align: center;
+}
+
+.cs-readings div {
+  padding: 0.75rem 0.5rem;
+  border-radius: 0.75rem;
+  background: var(--bg-subtle);
+}
+
+.cs-readings dt {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.cs-readings dd {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 3. Medicine ---- */
+.cs-shelf {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0.625rem;
+  padding: 1rem;
+  border-radius: 0.875rem;
+  background: var(--bg-subtle);
+}
+
+.cs-capsule {
+  height: 2.5rem;
+  border: 0.125rem solid var(--text-brand);
+  border-radius: 62rem;
+  background: linear-gradient(var(--sti-yellow) 50%, var(--text-brand) 50%);
+}
+
+.cs-capsule.is-gone {
+  border-style: dashed;
+  background: transparent;
+}
+
+.cs-stock strong {
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 4. SMS ---- */
+.cs-phone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: min(100%, 15rem);
+  min-height: 17rem;
+  margin-inline: auto;
+  padding: 0.625rem;
+  border: 0.25rem solid var(--text-primary);
+  border-radius: 2rem;
+}
+
+.cs-phone-notch {
+  width: 4rem;
+  height: 0.5rem;
+  border-radius: 62rem;
+  background: var(--text-primary);
+}
+
+.cs-phone-screen {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 0.5rem;
+  border-radius: 1.25rem;
+  background: var(--bg-subtle);
+}
+
+.cs-phone-idle {
+  width: 3rem;
+  height: 3rem;
+  color: var(--text-secondary);
+}
+
+.cs-sms {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.875rem;
+  border-radius: 1rem 1rem 1rem 0.25rem;
+  background: var(--sti-blue-light);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.cs-typing {
+  display: inline-flex;
+  gap: 0.375rem;
+}
+
+.cs-typing i {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--text-brand);
+}
+
+/* ---- 5. Check-up queue ---- */
+.cs-board {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.25rem;
+  border-radius: 0.875rem;
+  background: var(--btn-primary-bg);
+  color: var(--text-on-brand);
+  font-weight: 600;
+}
+
+.cs-board strong {
+  font-size: 4rem;
+  line-height: 1.1;
+}
+
+.cs-board.is-mine {
+  background: var(--sti-yellow);
+  color: var(--text-on-yellow);
+}
+
+.cs-queue {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.cs-queue li {
+  display: flex;
+  flex-direction: column;
+  padding: 0.625rem 0.25rem;
+  border: 0.125rem solid var(--card-border);
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.cs-queue li strong {
+  font-size: 1.25rem;
+}
+
+.cs-queue li.is-now {
+  border-color: var(--text-brand);
+  background: var(--sti-blue-light);
+}
+
+.cs-queue li.is-done {
+  background: var(--status-adequate-bg);
+  color: var(--status-adequate-text);
+}
+
+/* ---- 6. Trends ---- */
+.cs-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cs-bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 2rem;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9375rem;
+}
+
+.cs-bar-track {
+  height: 1.25rem;
+  overflow: hidden;
+  border-radius: 62rem;
+  background: var(--bg-muted);
+}
+
+.cs-bar-fill {
+  display: block;
+  width: calc(var(--share) * 100%);
+  height: 100%;
+  border-radius: 62rem;
+  background: var(--text-brand);
+}
+
+.cs-bars li.is-you {
+  font-weight: 700;
+}
+
+.cs-bars li.is-you .cs-bar-fill {
+  background: var(--sti-yellow);
+  box-shadow: inset 0 0 0 0.125rem var(--text-primary);
+}
+
+/* ---- Motion ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .cs-chapter,
+  .cs-chapter-icon,
+  .cs-step,
+  .cs-chip,
+  .cs-action,
+  .cs-board {
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.15s ease;
+  }
+
+  .cs-step:hover,
+  .cs-chip:hover,
+  .cs-action:not(.is-done):hover {
+    transform: translateY(-0.1875rem);
+  }
+
+  .cs-step:active,
+  .cs-chip:active,
+  .cs-action:not(.is-done):active {
+    transform: scale(0.92);
+  }
+
+  /* A ring invites the first press */
+  .cs-action:not(.is-done)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 0.1875rem solid var(--sti-yellow);
+    border-radius: 50%;
+    animation: cs-ring 1.8s ease-out 2; /* ends within 5 s (WCAG 2.2.2) */
+    pointer-events: none;
+  }
+
+  .cs-enter {
+    animation: cs-rise 0.4s ease both;
+  }
+
+  .cs-walker {
+    animation: cs-walk 1.2s ease-out both;
+  }
+
+  .cs-bubble,
+  .cs-sms,
+  .cs-board strong {
+    animation: cs-pop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+
+  .cs-monitor.is-live .cs-ecg {
+    stroke-dasharray: 1;
+    animation: cs-draw 1.6s linear 3;
+  }
+
+  .cs-capsule.is-gone {
+    animation: cs-take 0.6s ease;
+  }
+
+  .cs-typing i {
+    animation: cs-blink 0.9s ease-in-out infinite;
+  }
+
+  .cs-typing i:nth-child(2) { animation-delay: 0.15s; }
+  .cs-typing i:nth-child(3) { animation-delay: 0.3s; }
+
+  .cs-bar-fill {
+    animation: cs-grow 0.8s ease both;
+    transform-origin: left;
+  }
+}
+
+@keyframes cs-ring {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(1.55); opacity: 0; }
+}
+
+@keyframes cs-rise {
+  from { opacity: 0; transform: translateY(1rem); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cs-walk {
+  from { transform: translateX(-4rem); }
+  to { transform: none; }
+}
+
+@keyframes cs-pop {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cs-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes cs-take {
+  0% { background: var(--sti-yellow); transform: none; }
+  60% { background: var(--sti-yellow); transform: translateY(-1.5rem) rotate(25deg); }
+  100% { transform: none; }
+}
+
+@keyframes cs-blink {
+  0%, 100% { opacity: 0.25; transform: none; }
+  50% { opacity: 1; transform: translateY(-0.25rem); }
+}
+
+@keyframes cs-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
